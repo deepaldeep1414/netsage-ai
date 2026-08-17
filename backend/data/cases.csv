@@ -1,0 +1,141 @@
+title,symptom,topology_notes,show_outputs,issue_type,severity,concept_tag,expected_fault,osi_layer_expected,notes
+VLAN10 access port never joined VLAN,"PC0 on Switch1 Fa0/2 cannot reach any host in VLAN 10, including the default gateway, despite correct IP config.",Switch1 Fa0/2 should be an access port in VLAN 10. Router1 subinterface Gi0/0.10 handles VLAN 10 routing.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Switch1# show vlan brief
+VLAN Name    Status  Ports
+1    default  active  Fa0/3, Fa0/4
+10   VLAN10   active  Fa0/5
+(Fa0/2 not listed under VLAN 10 -- still in VLAN 1)",vlan,medium,vlan-assignment,Missing/incorrect VLAN assignment on access port,Layer 2,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Trunk missing allowed VLAN,Hosts in VLAN 20 on Switch2 cannot reach VLAN 20 hosts on Switch1 across the trunk link.,"Switch1 Gi0/1 and Switch2 Gi0/1 form an 802.1Q trunk carrying VLANs 10,20,30.","[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Switch1# show interfaces trunk
+Port    Vlans allowed on trunk
+Gi0/1   10,30
+(VLAN 20 missing from allowed list)",vlan,high,trunk-config,VLAN not permitted on trunk allowed list,Layer 2,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Native VLAN mismatch across trunk,Intermittent connectivity and CDP native VLAN mismatch warnings between Switch1 and Switch3.,Trunk link Switch1 Gi0/2 <-> Switch3 Gi0/1 intended to use native VLAN 99 on both ends.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Switch1# show interfaces gi0/2 switchport
+Administrative Native VLAN tagging: 99
+Switch3# show interfaces gi0/1 switchport
+Administrative Native VLAN tagging: 1
+%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/1",vlan,medium,native-vlan-mismatch,Native VLAN mismatch between trunk peers,Layer 2,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Wrong access VLAN on printer port,Network printer on Switch2 Fa0/8 is unreachable from the VLAN 10 print server subnet.,Fa0/8 should be access VLAN 10 (printers); currently appears misconfigured.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Switch2# show running-config interface fa0/8
+interface FastEthernet0/8
+ switchport mode access
+ switchport access vlan 30",vlan,low,wrong-access-vlan,Port assigned to wrong access VLAN,Layer 2,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Default gateway outside host subnet,PC2 (192.168.30.15/24) cannot reach any remote network; local VLAN traffic works fine.,"PC2 is in VLAN 30, subnet 192.168.30.0/24. Router1 Gi0/0.30 should be 192.168.30.1.","[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+PC2 > ipconfig
+IPv4 Address: 192.168.30.15
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.31.1",gateway,high,gateway-subnet-mismatch,Configured gateway is outside the host's subnet,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Gateway configured but unreachable,PC3 can ping its gateway's interface from another VLAN via traceroute hop but direct ping from PC3 itself times out.,"PC3 gateway 192.168.40.1 on Router1 Gi0/0.40, interface should be up/up.","[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router1# show ip interface brief
+GigabitEthernet0/0.40  192.168.40.1  YES manual  down  down",gateway,high,gateway-unreachable,"Gateway interface down, gateway unreachable from host",Layer 1,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Static IP host missing gateway entirely,PC4 can reach other hosts in the same VLAN but nothing outside it; no error shown in local connectivity.,PC4 statically configured; VLAN 50 gateway is Router2 Gi0/1.50 at 192.168.50.1.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+PC4 > ipconfig
+IPv4 Address: 192.168.50.22
+Subnet Mask: 255.255.255.0
+Default Gateway: (none configured)",gateway,medium,missing-gateway,No default gateway configured on host,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+PC receives no DHCP lease at all,"PC5 shows an APIPA address 169.254.x.x and cannot communicate with anything, including its own gateway.","PC5 connects to Switch1 Fa0/6, VLAN 10. Router1 runs the DHCP service for pool VLAN10_POOL.","[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router1# show ip dhcp pool VLAN10_POOL
+%Error: DHCP pool VLAN10_POOL not found
+(pool never created / service not started)",dhcp,high,no-dhcp-lease,DHCP pool not configured / service not running,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+DHCP pool subnet mismatch,PC6 gets an APIPA address; VLAN 10 clients intermittently fail to lease addresses.,VLAN 10 subnet is 192.168.10.0/24; DHCP pool VLAN10_POOL should match.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router1# show ip dhcp pool VLAN10_POOL
+Pool VLAN10_POOL: network 192.168.20.0 255.255.255.0",dhcp,medium,dhcp-wrong-pool,DHCP pool network does not match VLAN subnet,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Client IP falls in DHCP excluded range,New devices intermittently fail to get an address while existing devices keep working; pool appears to run out early.,Pool VLAN20_POOL for 192.168.20.0/24; excluded-address range should only cover .1-.10 for infrastructure.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router1# show running-config | include excluded
+ip dhcp excluded-address 192.168.20.1 192.168.20.200",dhcp,medium,dhcp-excluded-range,"Excluded address range too large, starves the DHCP pool",Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+DHCP option 3 (gateway) missing from pool,Clients receive a valid IP and mask from DHCP but cannot reach anything outside their own subnet.,Pool VLAN30_POOL for 192.168.30.0/24; default-router option expected to be 192.168.30.1.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router1# show ip dhcp pool VLAN30_POOL
+Pool VLAN30_POOL:
+ network 192.168.30.0 255.255.255.0
+ dns-server 8.8.8.8
+(no default-router line present)",dhcp,medium,dhcp-missing-option,DHCP pool missing default-router (gateway) option,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+"Hostname resolution fails, IP works",PC7 can ping 192.168.60.10 directly but 'ping fileserver.netsage.local' fails to resolve.,DNS server 192.168.60.5 should be reachable; PC7 configured via DHCP option 6.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+PC7 > ping fileserver.netsage.local
+Ping request could not find host fileserver.netsage.local.
+PC7 > ipconfig /all
+DNS Servers: 192.168.61.5",dns,medium,wrong-dns-server,Client points at wrong/unreachable DNS server address,Layer 7,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+DNS server unreachable due to ACL,All hostname lookups from VLAN 70 fail; direct IP connectivity to the DNS server subnet also fails.,DNS server 192.168.70.5 in server VLAN; ACL 110 applied on Router1 Gi0/2 may be over-broad.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router1# show access-lists 110
+10 deny udp any any eq 53
+20 permit ip any any",dns,high,dns-blocked-by-acl,ACL blocking DNS (UDP/53) traffic to the DNS server,Layer 4,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Missing A record for internal host,Users can resolve external domains fine but internal host 'server1.netsage.local' fails to resolve for everyone.,Internal DNS server 192.168.80.5 hosts the netsage.local zone.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Server1(dns)# show running-config | include server1
+(no matching A record entry found in zone file)",dns,low,missing-dns-record,Missing/incorrect DNS record for internal host,Layer 7,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Missing static route to remote LAN,VLAN 10 hosts cannot reach VLAN 90 hosts on a different router; both routers are otherwise up.,"Router1 (VLAN 10) and Router3 (VLAN 90) connect via a serial link 10.0.0.0/30; static routing is used, no dynamic protocol.","[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router1# show ip route
+Gateway of last resort is not set
+10.0.0.0/30 is directly connected, Serial0/0/0
+C 192.168.10.0/24 is directly connected, Gi0/0
+(no route to 192.168.90.0/24)",routing,high,missing-static-route,No route to destination network in routing table,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Wrong next-hop on static route,Traffic toward VLAN 100 times out one hop before its destination; traceroute stalls at Router2.,Static route on Router2 should point to Router4's serial interface 10.0.0.6 for 192.168.100.0/24.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router2# show running-config | include ip route
+ip route 192.168.100.0 255.255.255.0 10.0.0.2",routing,medium,wrong-next-hop,Static route configured with incorrect next-hop address,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+No default route for internet-bound traffic,Internal VLANs can reach each other but nothing can reach the simulated ISP/edge network.,Edge Router5 connects to the simulated ISP via Gi0/3; internal routers rely on a default route pointing to Router5.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router1# show ip route
+Gateway of last resort is not set
+(no ip route 0.0.0.0 0.0.0.0 entry present)",routing,high,missing-default-route,No default route configured for internet-bound traffic,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Inter-VLAN routing not enabled on router-on-a-stick,"VLAN 10 and VLAN 20 hosts can reach their own gateway but not each other, despite both subinterfaces existing.",Router1 Gi0/0 should be a router-on-a-stick trunk with subinterfaces Gi0/0.10 and Gi0/0.20.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router1# show ip interface brief
+GigabitEthernet0/0        unassigned  YES unset  up  up
+GigabitEthernet0/0.10      192.168.10.1  YES manual  up  up
+GigabitEthernet0/0.20      192.168.20.1  YES manual  administratively down  down",routing,medium,inter-vlan-routing,Router subinterface for inter-VLAN routing is down,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Routing loop from misconfigured static routes,Traceroute to 192.168.110.0/24 bounces between Router2 and Router3 and never completes; high latency reported.,Router2 and Router3 both have static routes for 192.168.110.0/24 that point at each other instead of the correct next hop.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router2# show ip route 192.168.110.0
+Routing entry for 192.168.110.0/24
+ Known via 'static', 1 next hop
+ 10.0.1.2 via Serial0/1/0 (points back to Router3, which points back to Router2)",routing,high,routing-loop,Static routes on two routers form a routing loop,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+ACL blocks ICMP but rubric traffic is TCP,"Ping between PC8 (VLAN 20) and Server2 (VLAN 30) fails, but the file-share application actually works fine.",ACL 120 applied inbound on Router1 Gi0/1 (VLAN 30 subinterface).,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router1# show access-lists 120
+10 deny icmp any any
+20 permit ip any any",acl,low,acl-blocks-icmp,ACL denies ICMP specifically; other protocols unaffected,Layer 4,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+ACL blocks a specific TCP port,"Users on VLAN 40 cannot reach the web server on VLAN 50 (port 80), though ping between them succeeds.","ACL 130 applied inbound on Router2 Gi0/2 (VLAN 50 subinterface), intended to allow HTTP.","[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router2# show access-lists 130
+10 deny tcp any any eq 80
+20 permit ip any any",acl,high,acl-blocks-port,ACL explicitly denies the required TCP port (80),Layer 4,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+ACL applied in wrong direction,"Server3 (VLAN 60) can initiate connections outbound fine, but no inbound client traffic ever reaches it.",ACL 140 intended to filter inbound client traffic to Server3's VLAN 60 subinterface on Router3 Gi0/0.60.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router3# show ip interface gi0/0.60
+ Outgoing access list is 140
+ Inbound access list is not set
+(ACL 140 applied 'out' instead of 'in')",acl,medium,acl-wrong-direction,ACL applied to the wrong traffic direction on the interface,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Guest VLAN not isolated from internal ACL gap,"Guest wireless clients on VLAN 200 can reach internal file server VLAN 30, which violates the intended isolation design.",ACL 150 should deny VLAN 200 -> VLAN 30 access but permit VLAN 200 -> internet; applied on Router4 Gi0/1.200.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router4# show access-lists 150
+10 permit ip any any
+(no explicit deny for 192.168.30.0/24 present -- guest isolation rule missing)",acl,high,acl-missing-isolation-rule,ACL missing the deny rule needed for guest network isolation,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Missing NAT translation for outbound traffic,Internal VLAN 10 hosts can reach each other and internal servers but cannot reach the simulated internet/outside network.,Router5 (edge) should NAT overload internal traffic on Gi0/0 (inside) to the outside interface Gi0/3.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router5# show ip nat translations
+(no translations present)
+Router5# show running-config | include ip nat
+(no 'ip nat inside source list ... interface Gi0/3 overload' line found)",nat,high,nat-not-configured,NAT overload not configured on the edge router,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Inside/outside interfaces reversed,NAT is configured but outbound connections from internal hosts still fail; translations table stays empty.,Router5 Gi0/0 (internal LAN) and Gi0/3 (ISP-facing) -- inside/outside roles may be swapped in config.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router5# show running-config | include ip nat
+interface GigabitEthernet0/0
+ ip nat outside
+interface GigabitEthernet0/3
+ ip nat inside",nat,medium,nat-inside-outside-swapped,'ip nat inside'/'ip nat outside' applied to the wrong interfaces,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+NAT ACL reference does not match internal subnet,Only some internal hosts can reach the outside network; hosts in VLAN 90 specifically never get a NAT translation.,NAT ACL 1 should permit all internal subnets including 192.168.90.0/24 for the overload pool.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Router5# show access-lists 1
+10 permit 192.168.10.0 0.0.0.255
+20 permit 192.168.20.0 0.0.0.255
+(192.168.90.0/24 not included)",nat,medium,nat-acl-incomplete,NAT-referenced ACL does not include all internal subnets,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Wireless clients mapped to wrong VLAN,Laptops on the 'Staff' SSID get an IP address but end up in the guest subnet and can't reach internal file shares.,WLAN controller/AP should map SSID 'Staff' to VLAN 10; SSID 'Guest' to VLAN 200.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+AP1# show running-config | include vlan
+ssid Staff
+ vlan 200
+ssid Guest
+ vlan 200",wireless,medium,wireless-vlan-mapping,Staff SSID incorrectly mapped to the guest VLAN,Layer 2,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Guest wireless not isolated from internal network,"Devices on the Guest SSID can browse to internal servers, which should be blocked per the security design.",Guest SSID maps to VLAN 200; VLAN 200 should be isolated by ACL 150 (see also the related ACL case).,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+AP2# show wlan summary
+WLAN Profile Name  SSID  VLAN  Security
+Guest-WLAN         Guest 200   WPA2
+(VLAN 200 present but ACL isolation not confirmed applied)",wireless,high,wireless-guest-isolation,Guest wireless VLAN lacks proper isolation from internal network,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+Wireless client fails to get valid addressing,"Devices connect to the 'Staff' SSID (correct password, associates fine) but never receive a usable IP address.",Staff SSID VLAN 10 relies on the same DHCP pool VLAN10_POOL used by wired VLAN 10 clients.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+PC-Wireless1 > ipconfig
+IPv4 Address: 169.254.12.4
+Subnet Mask: 255.255.0.0
+(AP1 associated, but no DHCP offer received)",wireless,medium,wireless-no-dhcp,Wireless clients on Staff SSID not receiving DHCP offers,Layer 3,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
+SSID broadcasting on the wrong AP/wrong coverage area,"Students report the 'Staff' SSID is visible and joinable from the guest lobby area, which should only see 'Guest'.",AP3 in the lobby should only broadcast SSID 'Guest'; AP1/AP2 in staff areas broadcast 'Staff'.,"[PLACEHOLDER -- replace with real Packet Tracer output before submission]
+AP3# show running-config | include ssid
+ssid Staff
+ssid Guest
+(AP3 configured with both SSIDs; should only have Guest)",wireless,low,wireless-ssid-scope,AP broadcasting an SSID outside its intended coverage/security zone,Layer 2,Seed/demo case. [PLACEHOLDER -- replace with real Packet Tracer output before submission]
