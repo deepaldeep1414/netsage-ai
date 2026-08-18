@@ -88,7 +88,7 @@ README.md                   (this file)
 
 ```bash
 cd backend
-python3 -m venv .venv && source .venv/bin/activate   # optional but recommended
+py -3.12 -m venv .venv && source .venv/bin/activate   # optional but recommended
 pip install -r requirements.txt
 
 cp .env.example .env
